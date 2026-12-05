@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the reviewed editorial pack as idempotent canonical SQL; never publish."""
+"""Export the editorial draft pack as idempotent canonical SQL; never publish."""
 import argparse
 import hashlib
 import json
@@ -36,9 +36,9 @@ def build(start):
 
 def sql(rows):
     data = json.dumps(rows,ensure_ascii=False).replace("'", "''")
-    return """-- Reviewed editorial batch. Preserve old published content and exact schedules.
+    return """-- Draft editorial batch. Requires upstream review before becoming executable.
 insert into public.social_presentation_intelligence(id,platform,hook,cta,creative_brief,critic_status)
-select x.id,x.platform,x.hook,x.cta,x.creative_brief,'approved'
+select x.id,x.platform,x.hook,x.cta,x.creative_brief,'pending'
 from jsonb_to_recordset('""" + data + """'::jsonb) as x(id uuid,platform text,hook text,cta text,creative_brief jsonb)
 where not exists(select 1 from public.social_presentation_intelligence p
   where p.platform=x.platform and p.creative_brief->>'editorial_key'=x.creative_brief->>'editorial_key'

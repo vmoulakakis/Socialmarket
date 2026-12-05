@@ -226,3 +226,11 @@ begin
 end;
 $function$
 ;
+
+-- Preserve least privilege on fresh deployments as well as existing VMDB.
+revoke all on function public.vmdb_social_outbox_refill(integer) from public, anon, authenticated;
+grant execute on function public.vmdb_social_outbox_refill(integer) to service_role;
+revoke all on function public.socialscheduler_mark_assets_ready(uuid[]) from public, anon, authenticated;
+grant execute on function public.socialscheduler_mark_assets_ready(uuid[]) to service_role;
+revoke all on function public.socialscheduler_refresh_public_snapshots() from public, anon, authenticated;
+grant execute on function public.socialscheduler_refresh_public_snapshots() to service_role;
